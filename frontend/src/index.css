@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-base: #050b18;
+  --color-bg-surface: #0a1426;
+  --color-bg-panel: #0d1b33;
+  --color-bg-elevated: #112544;
+  --color-border-subtle: rgba(90, 150, 255, 0.15);
+  --color-border-glow: rgba(56, 189, 248, 0.45);
+  --color-primary: #22d3ee;
+  --color-primary-2: #3b82f6;
+  --color-txt: #e8f0fb;
+  --color-txt-secondary: #8ca0bf;
+  --color-txt-muted: #5e7391;
+  --color-link: #4da3ff;
+  --color-success: #34d399;
+  --color-danger: #f43f5e;
+
+  --font-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-bg-base);
+  color: var(--color-txt);
+  font-family: var(--font-sans);
+}
+
+.card {
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+}
+
+.glow {
+  box-shadow:
+    0 0 0 1px var(--color-border-glow),
+    0 0 24px rgba(34, 211, 238, 0.18);
+}
+
+.accent-gradient {
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+}
+
+@keyframes step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.step-spinner {
+  animation: step-spin 0.8s linear infinite;
+}
+
+@keyframes step-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.step-active {
+  animation: step-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,23 @@
+info:
+  name: upload single file
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/documents/upload/single
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value:
+          - kebijakan-baturaja/9.-Kebijakan-Pengelolaan-Sampah-2026-Fin.pdf
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

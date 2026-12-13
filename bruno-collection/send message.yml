@@ -1,0 +1,22 @@
+info:
+  name: send message
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/chats/send
+  body:
+    type: json
+    data: |-
+      {
+        "message": "bagaimana kebijakan pengolahan sampah"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
