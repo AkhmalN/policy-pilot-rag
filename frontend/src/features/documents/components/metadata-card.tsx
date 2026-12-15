@@ -1,27 +1,16 @@
-import { CollapsibleCard } from './CollapsibleCard'
-import type { DocumentItem } from '../lib/api'
+import { formatBytes } from '../../../lib/utils'
+import { CollapsibleCard } from '../../../components/ui/collapsible-card'
+import { STATUS_LABEL } from '../utils/document.utils'
+import type { DocumentItem } from '../types/document.types'
 
-function formatSize(size: number | null) {
-  if (size == null) return '-'
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`
-}
-
-const statusLabel: Record<DocumentItem['status'], string> = {
-  UPLOADED: 'Uploaded',
-  PROCESSING: 'Processing',
-  INDEXED: 'Indexed',
-  FAILED: 'Failed',
-}
-
-export default function MetadataCard({ document }: { document: DocumentItem | null }) {
+export function MetadataCard({ document }: { document: DocumentItem | null }) {
   const fields = [
-    { label: 'Size', value: document ? formatSize(document.size) : '-' },
+    { label: 'Size', value: document ? formatBytes(document.size) : '-' },
     { label: 'Type', value: document ? document.mimetype || '-' : '-' },
     { label: 'Doc ID', value: document ? document.id : '-' },
     {
       label: 'Status',
-      value: document ? statusLabel[document.status] : '-',
+      value: document ? STATUS_LABEL[document.status] : '-',
       success: document?.status === 'INDEXED',
       danger: document?.status === 'FAILED',
     },

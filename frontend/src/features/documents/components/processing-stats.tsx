@@ -1,5 +1,5 @@
-import { CollapsibleCard } from './CollapsibleCard'
-import type { DocumentItem } from '../lib/api'
+import { CollapsibleCard } from '../../../components/ui/collapsible-card'
+import type { DocumentItem } from '../types/document.types'
 
 const bars = [40, 65, 50, 80, 60, 90, 70, 100, 85, 95]
 
@@ -12,7 +12,7 @@ function BarChart() {
           className="flex-1 rounded-t-sm"
           style={{
             height: `${h}%`,
-            background: `linear-gradient(to top, #22D3EE, #3B82F6)`,
+            background: 'linear-gradient(to top, #22D3EE, #3B82F6)',
             opacity: 0.4 + (i / bars.length) * 0.6,
           }}
         />
@@ -21,23 +21,22 @@ function BarChart() {
   )
 }
 
-function AreaChart({ color }: { color: string }) {
-  const id = color === '#3B82F6' ? 'areaBlue' : 'areaGreen'
+function AreaChart({ color, gradientId }: { color: string; gradientId: string }) {
   return (
     <svg viewBox="0 0 120 48" className="h-16 w-full" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.35" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d="M0 38 L15 30 L30 34 L45 22 L60 26 L75 14 L90 18 L105 8 L120 12 L120 48 L0 48 Z" fill={`url(#${id})`} />
+      <path d="M0 38 L15 30 L30 34 L45 22 L60 26 L75 14 L90 18 L105 8 L120 12 L120 48 L0 48 Z" fill={`url(#${gradientId})`} />
       <path d="M0 38 L15 30 L30 34 L45 22 L60 26 L75 14 L90 18 L105 8 L120 12" fill="none" stroke={color} strokeWidth="2" />
     </svg>
   )
 }
 
-export default function ProcessingStats({ documents }: { documents: DocumentItem[] }) {
+export function ProcessingStats({ documents }: { documents: DocumentItem[] }) {
   const total = documents.length
   const indexed = documents.filter((d) => d.status === 'INDEXED').length
   const processing = documents.filter(
@@ -60,7 +59,7 @@ export default function ProcessingStats({ documents }: { documents: DocumentItem
           <p className="text-[13px] text-txt-secondary">In Progress</p>
           <p className="mt-0.5 text-sm font-medium text-primary-2">{processing}</p>
           <div className="mt-2">
-            <AreaChart color="#3B82F6" />
+            <AreaChart color="#3B82F6" gradientId="areaBlue" />
           </div>
         </div>
         <div>
@@ -86,7 +85,7 @@ export default function ProcessingStats({ documents }: { documents: DocumentItem
             {indexedPct === 100 && total > 0 ? 'Ready' : `${indexedPct}%`}
           </p>
           <div className="mt-2">
-            <AreaChart color="#34D399" />
+            <AreaChart color="#34D399" gradientId="areaGreen" />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import type { ChatSource } from '../lib/api'
+import type { ChatSource } from '../types/chat.types'
 
 export type StepState = 'pending' | 'active' | 'done' | 'error'
 
@@ -6,7 +6,6 @@ export interface ActivityStep {
   id: string
   label: string
   state: StepState
-  startedAt?: number
   durationMs?: number
   detail?: string
   sources?: ChatSource[]
@@ -39,7 +38,7 @@ function formatDuration(ms: number) {
   return `${(ms / 1000).toFixed(1)}s`
 }
 
-export default function ActivityStream({ steps }: { steps: ActivityStep[] }) {
+export function ActivityStream({ steps }: { steps: ActivityStep[] }) {
   if (steps.length === 0) return null
 
   return (

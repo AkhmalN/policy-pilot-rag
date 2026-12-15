@@ -1,70 +1,58 @@
-import { useCallback, useEffect, useState } from 'react'
-import Sidebar from './components/Sidebar'
-import TopBar from './components/TopBar'
-import DocumentViewer from './components/DocumentViewer'
-import MetadataCard from './components/MetadataCard'
-import ProcessingStats from './components/ProcessingStats'
-import ChatPanel from './components/ChatPanel'
-import { listDocuments, type DocumentItem } from './lib/api'
+import { useState } from 'react'
+import { LeftSidebar } from './components/layout/left-sidebar'
+import { TopBar } from './components/layout/top-bar'
+import { WorkspacePanel } from './components/layout/right-workspace/workspace-panel'
+import { FloatingChatButton } from './components/layout/floating-chat-button'
+import { DashboardPage } from './pages/dashboard-page'
+import { DocumentsPage } from './pages/documents-page'
+import { PlaceholderPage } from './pages/placeholder-page'
+import { useDocumentsWithPolling } from './features/documents/hooks/use-documents'
+import { NAV_ITEMS } from './config/navigation'
+
+const DEFAULT_QUERY = { page: 1, size: 10, orderBy: 'desc' as const }
 
 function App() {
-  const [documents, setDocuments] = useState<DocumentItem[]>([])
+  const [activePath, setActivePath] = useState('/')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
-  const refresh = useCallback(async () => {
-    try {
-      const res = await listDocuments(1, 10)
-      setDocuments(res.data)
-      setError(null)
-    } catch (err) {
-      setError((err as Error).message)
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    listDocuments(1, 10)
-      .then((res) => {
-        if (!cancelled) {
-          setDocuments(res.data)
-          setError(null)
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) setError((err as Error).message)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+  const { data, isLoading, error } = useDocumentsWithPolling(DEFAULT_QUERY)
+  const documents = data?.data ?? []
   const selected = documents.find((d) => d.id === selectedId) ?? null
 
+  const activeNav = NAV_ITEMS.find((item) => item.path === activePath)
+
   return (
-    <div className="flex h-screen overflow-hidden bg-bg-base text-txt">
-      <Sidebar
+    <div className="flex h-dvh overflow-hidden bg-bg-base text-txt">
+      <LeftSidebar
+        activePath={activePath}
+        onNavigate={setActivePath}
         documents={documents}
         selectedId={selectedId}
-        onSelect={setSelectedId}
-        onUploaded={refresh}
+        onSelectDocument={setSelectedId}
       />
+
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <div className="flex min-h-0 flex-1 gap-4 overflow-hidden p-4">
-          <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
-            {error && (
-              <div className="card border border-danger/40 p-4 text-sm text-danger">
-                Gagal memuat data: {error}
-              </div>
-            )}
-            <DocumentViewer document={selected} />
-            <MetadataCard document={selected} />
-            <ProcessingStats documents={documents} />
-          </main>
-          <ChatPanel />
-        </div>
+        {activePath === '/' && (
+          <DashboardPage
+            documents={documents}
+            isLoading={isLoading}
+            error={error?.message ?? null}
+            selected={selected}
+          />
+        )}
+        {activePath === '/documents' && <DocumentsPage onSelect={setSelectedId} />}
+        {activePath !== '/' && activePath !== '/documents' && (
+          <PlaceholderPage title={activeNav?.label ?? 'Page'} />
+        )}
       </div>
+
+      <WorkspacePanel
+        documentTitle={selected?.filename ?? null}
+        documentStatus={selected?.status ?? null}
+        documentId={selected?.id ?? null}
+      />
+      <FloatingChatButton />
     </div>
   )
 }

@@ -1,13 +1,15 @@
-import type { DocumentItem } from '../lib/api'
+import { Download, Share2, ZoomIn, Scan } from 'lucide-react'
+import { formatDate } from '../../../lib/utils'
+import type { DocumentItem } from '../types/document.types'
 
 const toolbarIcons = [
-  { label: 'Zoom in', d: 'M21 21l-4.35-4.35M11 8v6M8 11h6M17 11a6 6 0 11-12 0 6 6 0 0112 0z' },
-  { label: 'Fit page', d: 'M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2' },
-  { label: 'Download', d: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3' },
-  { label: 'Share', d: 'M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13' },
+  { label: 'Zoom in', Icon: ZoomIn },
+  { label: 'Fit page', Icon: Scan },
+  { label: 'Download', Icon: Download },
+  { label: 'Share', Icon: Share2 },
 ]
 
-export default function DocumentViewer({ document }: { document: DocumentItem | null }) {
+export function DocumentViewer({ document }: { document: DocumentItem | null }) {
   if (!document) {
     return (
       <section className="card flex flex-col items-center justify-center p-10 text-center">
@@ -19,31 +21,23 @@ export default function DocumentViewer({ document }: { document: DocumentItem | 
     )
   }
 
-  const uploaded = new Date(document.createdAt).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-
   return (
     <section className="card flex flex-col p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="truncate text-[22px] font-medium">{document.filename}</h2>
           <p className="mt-1 text-[13px] text-txt-secondary">
-            Doc ID: {document.id} <span className="mx-1 text-txt-muted">|</span> Uploaded: {uploaded}
+            Doc ID: {document.id} <span className="mx-1 text-txt-muted">|</span> Uploaded: {formatDate(document.createdAt)}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          {toolbarIcons.map((icon) => (
+          {toolbarIcons.map(({ label, Icon }) => (
             <button
-              key={icon.label}
-              aria-label={icon.label}
+              key={label}
+              aria-label={label}
               className="flex h-9 w-9 items-center justify-center rounded-lg text-txt-secondary transition-colors hover:bg-bg-elevated hover:text-primary"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={icon.d} />
-              </svg>
+              <Icon size={20} strokeWidth={1.5} />
             </button>
           ))}
         </div>
