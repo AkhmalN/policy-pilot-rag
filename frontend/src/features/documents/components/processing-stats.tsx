@@ -1,5 +1,5 @@
 import { CollapsibleCard } from '../../../components/ui/collapsible-card'
-import type { DocumentItem } from '../types/document.types'
+import type { DashboardSummary } from '../../dashboard/types/dashboard.types'
 
 const bars = [40, 65, 50, 80, 60, 90, 70, 100, 85, 95]
 
@@ -36,13 +36,10 @@ function AreaChart({ color, gradientId }: { color: string; gradientId: string })
   )
 }
 
-export function ProcessingStats({ documents }: { documents: DocumentItem[] }) {
-  const total = documents.length
-  const indexed = documents.filter((d) => d.status === 'INDEXED').length
-  const processing = documents.filter(
-    (d) => d.status === 'UPLOADED' || d.status === 'PROCESSING',
-  ).length
-  const failed = documents.filter((d) => d.status === 'FAILED').length
+export function ProcessingStats({ summary }: { summary: DashboardSummary | undefined }) {
+  const total = summary?.totalDocuments ?? 0
+  const indexed = summary?.totalIndexed ?? 0
+  const processing = summary?.totalInProgress ?? 0
   const indexedPct = total === 0 ? 0 : Math.round((indexed / total) * 100)
 
   return (
@@ -64,8 +61,8 @@ export function ProcessingStats({ documents }: { documents: DocumentItem[] }) {
         </div>
         <div>
           <p className="text-[13px] text-txt-secondary">Vector Status</p>
-          <p className={`mt-0.5 text-sm font-medium ${failed > 0 ? 'text-danger' : 'text-success'}`}>
-            {failed > 0 ? `${failed} Failed` : indexed === total && total > 0 ? 'Complete' : 'Pending'}
+          <p className={`mt-0.5 text-sm font-medium ${indexed === total && total > 0 ? 'text-success' : 'text-primary-2'}`}>
+            {indexed === total && total > 0 ? 'Complete' : 'Pending'}
           </p>
           <div className="mt-2">
             <div className="h-2 w-full overflow-hidden rounded-full bg-bg-elevated">

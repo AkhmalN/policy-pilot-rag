@@ -35,7 +35,6 @@ function App() {
         <TopBar />
         {activePath === "/" && (
           <DashboardPage
-            documents={documents}
             isLoading={isLoading}
             error={error?.message ?? null}
             selected={selected}
