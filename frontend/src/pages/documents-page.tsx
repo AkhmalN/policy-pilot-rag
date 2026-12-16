@@ -4,7 +4,7 @@ import { PageHeader } from '../components/layout/top-bar'
 import { ErrorState } from '../components/common/error-state'
 import { LoadingState } from '../components/common/loading'
 import { EmptyState } from '../components/common/empty-state'
-import { useDocumentsWithPolling } from '../features/documents/hooks/use-documents'
+import { useDocuments } from '../features/documents/hooks/use-documents'
 import { STATUS_DOT, STATUS_LABEL } from '../features/documents/utils/document.utils'
 import { formatBytes, formatDate } from '../lib/utils'
 import type { DocumentItem } from '../features/documents/types/document.types'
@@ -17,7 +17,7 @@ export function DocumentsPage({
   onSelect: (id: string) => void
 }) {
   const [page, setPage] = useState(1)
-  const { data, isLoading, error } = useDocumentsWithPolling({
+  const { data, isLoading, error } = useDocuments({
     page,
     size: PAGE_SIZE,
     orderBy: 'desc',

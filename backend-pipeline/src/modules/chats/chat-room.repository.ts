@@ -12,4 +12,16 @@ export class ChatRoomRepository implements IChatRoomRepository {
       },
     });
   }
+  findById(id: string): Promise<TChatRoom | null> {
+    return this.prisma.chatRoom.findUnique({
+      where: {
+        id: id,
+      },
+    });
+  }
+  findAll(): Promise<TChatRoom[] | []> {
+    return this.prisma.chatRoom.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+  }
 }

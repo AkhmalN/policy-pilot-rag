@@ -29,4 +29,6 @@ export default async function chatRoutes(app: FastifyInstance) {
   const chatControllers = new ChatController(chatServices);
 
   app.post("/send", chatControllers.sendMessage.bind(chatControllers));
+  app.get("/rooms", chatControllers.getAllRoom.bind(chatControllers));
+  app.get("/rooms/:id", chatControllers.getRoomsById.bind(chatControllers));
 }

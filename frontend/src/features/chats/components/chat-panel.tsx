@@ -1,7 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  History,
-  MoreHorizontal,
   Paperclip,
   Camera,
   Code2,
@@ -9,53 +7,65 @@ import {
   Send,
   ThumbsUp,
   ThumbsDown,
-} from 'lucide-react'
-import { truncateId } from '../../../lib/utils'
-import { useChat } from '../hooks/use-chat'
+} from "lucide-react";
+import { truncateId } from "../../../lib/utils";
+import { useChatContext } from "../context/chat-context";
+import { useRoomsById } from "../hooks/use-rooms";
 
 const inputIcons = [
-  { label: 'Attach file', Icon: Paperclip },
-  { label: 'Capture screenshot', Icon: Camera },
-  { label: 'Insert code', Icon: Code2 },
-  { label: 'Add more', Icon: Plus },
-]
+  { label: "Attach file", Icon: Paperclip },
+  { label: "Capture screenshot", Icon: Camera },
+  { label: "Insert code", Icon: Code2 },
+  { label: "Add more", Icon: Plus },
+];
 
 export function ChatPanel() {
-  const { messages, busy, send } = useChat()
-  const [input, setInput] = useState('')
-  const listRef = useRef<HTMLDivElement>(null)
+  const { messages, busy, send, rooms, reset, continueRoom, setMessages } =
+    useChatContext();
+  const [input, setInput] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const { room, chats } = useRoomsById(rooms?.id || null, continueRoom);
 
   function scrollToBottom() {
     requestAnimationFrame(() => {
-      listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
-    })
+      listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    });
   }
 
   async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    const text = input.trim()
-    if (!text || busy) return
-    setInput('')
-    scrollToBottom()
-    await send(text)
+    e.preventDefault();
+    const text = input.trim();
+    if (!text || busy) return;
+    setInput("");
+    scrollToBottom();
+    await send(text);
   }
+
+  function handleNewChat() {
+    reset();
+  }
+
+  useEffect(() => {
+    if (room) {
+      setMessages(chats);
+    }
+  }, [room, chats, setMessages]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
-        <h2 className="text-lg font-medium">Document Intelligence</h2>
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between border-b border-border-subtle px-2 py-4">
+        <h2 className="text-lg font-medium w-2/3">
+          {rooms ? rooms.title : "Document Intelligence"}
+        </h2>
+        <div className="flex items-center gap-1 w-1/3 ">
           <button
             aria-label="History"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-txt-secondary hover:bg-bg-elevated hover:text-primary"
+            className="flex h-8 w-full items-center justify-center rounded-lg text-txt-secondary hover:bg-bg-elevated hover:text-primary cursor-pointer"
+            onClick={handleNewChat}
           >
-            <History size={16} strokeWidth={1.5} />
-          </button>
-          <button
-            aria-label="More options"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-txt-secondary hover:bg-bg-elevated hover:text-primary"
-          >
-            <MoreHorizontal size={16} />
+            <span className="text-xs">New chat</span>
+            <Plus size={15} className="mx-2" />
           </button>
         </div>
       </div>
@@ -70,19 +80,23 @@ export function ChatPanel() {
           </p>
         )}
         {messages.map((msg) =>
-          msg.role === 'USER' ? (
+          msg.role === "USER" ? (
             <div key={msg.id} className="flex flex-col items-end">
               <div className="glow max-w-[85%] rounded-2xl rounded-br-md bg-bg-elevated px-4 py-3 text-[15px] leading-relaxed">
-                {msg.text}
+                {msg.message}
               </div>
-              <span className="mt-1 text-[12px] text-txt-muted">{msg.time}</span>
+              <span className="mt-1 text-[12px] text-txt-muted">
+                {msg.time}
+              </span>
             </div>
           ) : (
             <div key={msg.id} className="flex flex-col items-start">
               <div className="mb-2 flex items-center gap-2">
                 <div
                   className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white"
-                  style={{ background: 'linear-gradient(135deg,#8B5CF6,#3B82F6)' }}
+                  style={{
+                    background: "linear-gradient(135deg,#8B5CF6,#3B82F6)",
+                  }}
                 >
                   A
                 </div>
@@ -92,18 +106,20 @@ export function ChatPanel() {
               </div>
               <div className="max-w-full">
                 <div className="glow rounded-2xl rounded-tl-md border border-border-glow bg-bg-panel px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line">
-                  {msg.text}
-                  {msg.streaming && msg.text && (
+                  {msg.message}
+                  {msg.streaming && msg.message && (
                     <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-primary align-middle" />
                   )}
-                  {msg.streaming && !msg.text && (
+                  {msg.streaming && !msg.message && (
                     <span className="step-active text-[13px] text-txt-muted">
                       Generating answer…
                     </span>
                   )}
                   {msg.sources && msg.sources.length > 0 && (
                     <div className="mt-3 border-t border-border-subtle pt-3">
-                      <p className="mb-2 text-[12px] font-medium text-txt-muted">Citations</p>
+                      <p className="mb-2 text-[12px] font-medium text-txt-muted">
+                        Citations
+                      </p>
                       <div className="flex flex-wrap gap-1.5">
                         {msg.sources.map((s) => (
                           <button
@@ -138,7 +154,10 @@ export function ChatPanel() {
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-border-subtle p-3">
+      <form
+        onSubmit={handleSubmit}
+        className="border-t border-border-subtle p-3"
+      >
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -168,5 +187,5 @@ export function ChatPanel() {
         </div>
       </form>
     </div>
-  )
+  );
 }

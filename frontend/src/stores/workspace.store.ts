@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 interface WorkspaceState {
   isOpen: boolean
-  activeTab: 'chat' | 'details' | 'activity'
+  activeTab: 'chat' | 'history'
   toggle: () => void
   open: () => void
   close: () => void

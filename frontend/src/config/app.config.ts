@@ -5,4 +5,3 @@ export const API_BASE_URL =
 
 export const MAX_UPLOAD_SIZE_MB = 10
 
-export const PROCESSING_POLL_INTERVAL_MS = 3000

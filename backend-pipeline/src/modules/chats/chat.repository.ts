@@ -10,4 +10,14 @@ export class ChatRepository implements IChatRepository {
       data: { roomId, message, role },
     });
   }
+  findByRoomId(roomId: string): Promise<TChat[] | []> {
+    return this.prisma.chat.findMany({
+      where: {
+        roomId,
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+    });
+  }
 }

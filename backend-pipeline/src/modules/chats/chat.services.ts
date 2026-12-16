@@ -2,11 +2,7 @@ import { IEmbeddingService } from "../embeddings/embedding.port";
 import { IRetrievalServices } from "../retrievals/retrieval.port";
 import { IAugmentationService } from "../augmentations/augmentation.port";
 import { ILLMService } from "../llms/llm.port";
-import {
-  IChatRepository,
-  IChatRoomRepository,
-  IChatSourceRepository,
-} from "./chat.port";
+import { IChatRepository, IChatRoomRepository } from "./chat.port";
 import { TChat } from "./chat.type";
 
 type SSESend = (event: string, data: unknown) => void;
@@ -33,13 +29,21 @@ export class ChatServices {
   }
 
   async sendMessage(
-    roomId: string,
     message: string,
+    title: string,
+    roomId: string,
     role: TChat["role"],
     send: SSESend,
   ) {
     send("analyzing", { status: "started" });
-    const chat = await this.chatRepository.insert(roomId, message, role);
+    let activeRoomId = roomId;
+    if (!activeRoomId) {
+      const room = await this.chatRoomRepository.create(title);
+      activeRoomId = room.id;
+      send("room", { roomId: activeRoomId });
+    }
+
+    await this.chatRepository.insert(activeRoomId, message, role);
     const chunks = await this.retrieveServices.retrieve(message, { topK: 5 });
 
     const prompt = this.augmentationService.assemble({ message, chunks });
@@ -56,12 +60,27 @@ export class ChatServices {
     }
     send("generation", { status: "completed" });
 
-    await this.chatRepository.insert(roomId, answer, "ASSISTANT");
+    await this.chatRepository.insert(activeRoomId, answer, "ASSISTANT");
 
     return "success";
   }
 
+  async getChatByRoomID(roomId: string) {
+    return await this.chatRepository.findByRoomId(roomId);
+  }
+
   async createRoom(title: string) {
     return await this.chatRoomRepository.create(title);
+  }
+  async getAllRooms() {
+    return await this.chatRoomRepository.findAll();
+  }
+  async getRoomById(roomId: string) {
+    const room = await this.chatRoomRepository.findById(roomId);
+    const chats = await this.getChatByRoomID(roomId);
+    return {
+      room,
+      chats,
+    };
   }
 }
