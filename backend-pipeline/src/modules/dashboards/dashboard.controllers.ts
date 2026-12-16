@@ -6,6 +6,10 @@ export class dashboardControllers {
 
   async summary(req: FastifyRequest, rep: FastifyReply) {
     const documents = await this.documentsServices.generateSummary("DAY");
-    return documents;
+    return rep.code(200).send({
+      message: "Success get summary for dashboard",
+      data: documents,
+      success: true,
+    });
   }
 }
