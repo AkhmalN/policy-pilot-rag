@@ -1,9 +1,48 @@
 import { PrismaClient } from "@prisma/client";
 import { IDocumentRepository } from "./document.port";
-import type { Document, QueryDocument } from "./document.types";
+import type { Document, PeriodDocument, QueryDocument } from "./document.types";
 
 export class DocumentRepository implements IDocumentRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async summary(period: PeriodDocument): Promise<{
+    totalDocuments: number;
+    totalInProgress: number;
+    totalIndexed: number;
+    latestDocument: Document[];
+    meta: { period: PeriodDocument };
+  }> {
+    const [totalDocuments, totalInProgress, totalIndexed, latestDocument] =
+      await Promise.all([
+        this.prisma.document.count(),
+        this.prisma.document.count({
+          where: {
+            status: "PROCESSING",
+          },
+        }),
+        this.prisma.document.count({
+          where: {
+            status: "INDEXED",
+          },
+        }),
+        this.prisma.document.findMany({
+          take: 3,
+          orderBy: {
+            createdAt: "desc",
+          },
+        }),
+      ]);
+
+    return {
+      totalDocuments,
+      totalInProgress,
+      totalIndexed,
+      latestDocument,
+      meta: {
+        period,
+      },
+    };
+  }
 
   async create(data: {
     filename: string;

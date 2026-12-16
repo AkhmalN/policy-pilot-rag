@@ -23,6 +23,7 @@ import { prisma } from "./config/prisma";
 import s3Plugin from "./plugins/s3.plugin";
 import redisPlugin from "./plugins/redis.plugin";
 import chatRoutes from "./modules/chats/chat.routes";
+import dashboardRoutes from "./modules/dashboards/dashboard.routes";
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -113,6 +114,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(userRoutes, { prefix: "/api/users" });
   await app.register(documentRoutes, { prefix: "/api/documents" });
   await app.register(chatRoutes, { prefix: "/api/chats" });
+  await app.register(dashboardRoutes, { prefix: "/api/dashboard" });
 
   app.addHook("onClose", async () => {
     await prisma.$disconnect();

@@ -1,4 +1,9 @@
-import { CreateDocumentInput, Document, QueryDocument } from "./document.types";
+import {
+  CreateDocumentInput,
+  Document,
+  PeriodDocument,
+  QueryDocument,
+} from "./document.types";
 
 export interface IDocumentRepository {
   create(data: CreateDocumentInput): Promise<Document>;
@@ -13,4 +18,25 @@ export interface IDocumentRepository {
     };
   }>;
   deleteByS3Key(s3Key: string): Promise<void>;
+  summary(period: PeriodDocument): Promise<{
+    totalDocuments: number;
+    totalInProgress: number;
+    totalIndexed: number;
+    latestDocument: Document[];
+    meta: {
+      period: PeriodDocument;
+    };
+  }>;
+}
+
+export interface IDocumentService {
+  generateSummary(period: PeriodDocument): Promise<{
+    totalDocuments: number;
+    totalInProgress: number;
+    totalIndexed: number;
+    latestDocument: Document[];
+    meta: {
+      period: PeriodDocument;
+    };
+  }>;
 }

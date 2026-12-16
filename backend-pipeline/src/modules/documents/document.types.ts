@@ -21,3 +21,7 @@ export type QueryDocument = {
   size: number;
   orderBy: "asc" | "desc";
 };
+
+export type PeriodDocument = "DAY" | "WEEK" | "MONTH";
+
+export type StatusDocument = "PROCESSING" | "INDEXED" | "FAILED";

@@ -1,0 +1,11 @@
+import { FastifyReply, FastifyRequest } from "fastify";
+import { IDocumentService } from "../documents/document.port";
+
+export class dashboardControllers {
+  constructor(private readonly documentsServices: IDocumentService) {}
+
+  async summary(req: FastifyRequest, rep: FastifyReply) {
+    const documents = await this.documentsServices.generateSummary("DAY");
+    return documents;
+  }
+}

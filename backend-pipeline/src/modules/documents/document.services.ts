@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import config from "../../config/env";
 import { ProcessUploadDTO } from "./document.dto";
-import { IDocumentRepository } from "./document.port";
+import type { IDocumentRepository, IDocumentService } from "./document.port";
 import { IStorageRepository } from "../storages/storage.port";
 import { chunkingJob } from "./document.queue";
-import { Document, QueryDocument } from "./document.types";
+import { Document, PeriodDocument, QueryDocument } from "./document.types";
 
 import { pdf } from "pdf-to-img";
 import sharp from "sharp";
@@ -13,7 +13,7 @@ import { THUMBNAIL_HEIGHT, THUMBNAIL_WIDTH } from "../../common/thumbnail";
 
 const DEFAULT_MIME_TYPE = ["application/pdf"];
 
-export class DocumentService {
+export class DocumentService implements IDocumentService {
   private readonly storageRepository: IStorageRepository;
   private documentRepository: IDocumentRepository;
 
@@ -102,5 +102,14 @@ export class DocumentService {
     }
 
     throw new Error("PDF tidak memiliki halaman");
+  }
+  async generateSummary(period: PeriodDocument = "DAY"): Promise<{
+    totalDocuments: number;
+    totalInProgress: number;
+    totalIndexed: number;
+    latestDocument: Document[];
+    meta: { period: PeriodDocument };
+  }> {
+    return await this.documentRepository.summary(period);
   }
 }
