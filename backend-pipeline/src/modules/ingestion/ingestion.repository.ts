@@ -23,7 +23,6 @@ export class IngestionRepository implements IIngestionRepository {
           const metadataPayload = JSON.stringify({
             ...chunk.metadata,
             title: chunk.title,
-            breadcrumb: chunk.breadcrumb,
             parent_markers: chunk.parent_markers,
             sub_markers: chunk.sub_markers,
           });

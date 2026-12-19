@@ -1,6 +1,4 @@
 export interface MetadataChunk {
-  h1?: string;
-  breadcrumb: string;
   title: string;
   parent_markers: string[];
   sub_markers: string[];
@@ -18,7 +16,6 @@ export interface Chunk {
   parent_markers: string[];
   sub_markers: string[];
   title: string;
-  breadcrumb: string;
   metadata: MetadataChunk;
   text: string;
   char_count: number;
