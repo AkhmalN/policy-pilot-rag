@@ -1,9 +1,5 @@
 import { IEmbeddingService } from "../embeddings/embedding.port";
-import {
-  IRetrievalRepository,
-  IRetrievalServices,
-  RetrieveOptions,
-} from "./retrieval.port";
+import { IRetrievalRepository, IRetrievalServices } from "./retrieval.port";
 import { RetrievedChunk } from "./retrieval.type";
 
 export class RetrievalServices implements IRetrievalServices {
@@ -12,22 +8,28 @@ export class RetrievalServices implements IRetrievalServices {
     private readonly retrievalRepository: IRetrievalRepository,
   ) {}
 
-  async retrieve(
-    query: string,
-    options?: RetrieveOptions,
-  ): Promise<RetrievedChunk[]> {
-    const topK = options?.topK ?? 5;
-    const treshold = 0.5;
+  async retrieve(query: string): Promise<RetrievedChunk[]> {
+    const topK = 10;
+    const threshold = 0.4;
+    const minResults = 3;
 
     // embed
     const vector = await this.embbeddingService.embed(query);
     // search similar
-    const candidates = await this.retrievalRepository.searchSimilar(
+    let candidates = await this.retrievalRepository.searchSimilar(
       vector,
-      treshold,
+      threshold,
       topK,
     );
-    // rerank
+
+    if (candidates.length < minResults) {
+      candidates = await this.retrievalRepository.searchSimilar(
+        vector,
+        0,
+        topK,
+      );
+    }
+
     return this.rerank(query, candidates).slice(0, topK);
   }
 

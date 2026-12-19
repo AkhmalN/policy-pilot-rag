@@ -1,12 +1,7 @@
 import { RetrievedChunk } from "./retrieval.type";
 
 export interface IRetrievalServices {
-  retrieve(query: string, options?: RetrieveOptions): Promise<RetrievedChunk[]>;
-}
-
-export interface RetrieveOptions {
-  topK?: number; // default 5
-  minScore?: number; // threshold similarity, buang chunk tidak relevan
+  retrieve(query: string): Promise<RetrievedChunk[]>;
 }
 
 export interface IRetrievalRepository {
@@ -14,5 +9,9 @@ export interface IRetrievalRepository {
     embedding: number[],
     treshold: number,
     limit: number,
+  ): Promise<RetrievedChunk[]>;
+  searchByPrevNext(
+    prev_chunk_ids: string[],
+    next_chunk_ids: string[],
   ): Promise<RetrievedChunk[]>;
 }
