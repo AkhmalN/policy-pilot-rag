@@ -44,7 +44,7 @@ export class ChatServices {
     }
 
     await this.chatRepository.insert(activeRoomId, message, role);
-    const chunks = await this.retrieveServices.retrieve(message, { topK: 5 });
+    const chunks = await this.retrieveServices.retrieve(message);
 
     const prompt = this.augmentationService.assemble({ message, chunks });
     send("analyzing", {
