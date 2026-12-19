@@ -149,6 +149,77 @@ def _fix_structural_labels_and_order(markdown: str) -> str:
     return markdown
 
 
+SIGNATURE_LABEL_RE = re.compile(
+    r"^(?:ditetapkan di|pada tanggal|tempat|tanggal|place|date)\b[^\n]{0,40}$",
+    re.IGNORECASE,
+)
+
+def _merge_signature_block(md_text: str) -> str:
+    """
+    Gabungkan blok penutup dokumen (tempat/tanggal tanda tangan) yang oleh Docling
+    dipecah per-baris menjadi baris inline, misal:
+        Ditetapkan di / Pada tanggal / : / : / Baturaja / 02 Juni 2026
+    menjadi:
+        Ditetapkan di : Baturaja
+        Pada tanggal : 02 Juni 2026
+    """
+    lines = md_text.split("\n")
+    out = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if SIGNATURE_LABEL_RE.match(line.strip()):
+            # Kumpulkan blok: baris pendek berurutan (label, ':', nilai), lewati baris kosong
+            block = []
+            j = i
+            while j < len(lines):
+                s = lines[j].strip()
+                if not s:
+                    k = j + 1
+                    while k < len(lines) and not lines[k].strip():
+                        k += 1
+                    if k < len(lines) and len(lines[k].strip()) <= 60 and not lines[k].lstrip().startswith(("#", "|", "-")):
+                        j = k
+                        continue
+                    break
+                if len(s) > 60 or s.startswith(("#", "|")):
+                    break
+                block.append(s)
+                j += 1
+
+            if len(block) >= 2:
+                # Pasangkan label dengan nilai berurutan: label pertama + nilai pertama, dst.
+                # Docling bisa mengeluarkan urutan berbeda:
+                #   (a) label, ':', nilai, label, ':', nilai
+                #   (b) label, label, ':', ':', nilai, nilai
+                #   (c) label, label, ': nilai', ': nilai'
+                labels: list[str] = []
+                values: list[str] = []
+                for s in block:
+                    if SIGNATURE_LABEL_RE.match(s):
+                        labels.append(s.rstrip(" :"))
+                    elif re.fullmatch(r":+", s):
+                        continue
+                    else:
+                        values.append(s.lstrip(" :").strip())
+                merged: list[str] = []
+                if labels and values:
+                    for idx, label in enumerate(labels):
+                        if idx < len(values):
+                            merged.append(f"{label} : {values[idx]}")
+                        else:
+                            merged.append(label)
+                    merged.extend(values[len(labels):])
+                else:
+                    merged.extend(block)
+                out.extend(merged)
+                i = j
+                continue
+
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
 def _normalize_markdown(text: str) -> str:
     # 1. Samakan format line ending (Windows \r\n -> Unix \n) dan hapus tag placeholder image
     text = text.replace("\r\n", "\n")
@@ -197,6 +268,7 @@ def _normalize_markdown(text: str) -> str:
     text_step = _heading_levels(normalized_text.strip())
     text_step = _demote_colon_headings(text_step)
     text_step = _fix_structural_labels_and_order(text_step)
+    text_step = _merge_signature_block(text_step)
     result = _clean_ocr_punctuation(text_step)
     return result
 

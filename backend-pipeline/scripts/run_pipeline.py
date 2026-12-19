@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-EXTRACT_SCRIPT = os.path.join(SCRIPTS_DIR, "extract.py")
+EXTRACT_SCRIPT = os.path.join(SCRIPTS_DIR, "extract-1.py")
 CHUNKING_SCRIPT = os.path.join(SCRIPTS_DIR, "chunking.py")
 EMBEDDING_SCRIPT = os.path.join(SCRIPTS_DIR, "embedding.py")
 
