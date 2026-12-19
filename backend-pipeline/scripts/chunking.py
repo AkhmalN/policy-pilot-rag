@@ -15,10 +15,6 @@ PARENT_RE = re.compile(r"^(?:[-\*•]\s*)?(\d+[\.\)])\s+(.+)$")
 # Pola khusus SUB-POIN: huruf di awal baris (misal: "- a. ..." atau "a. ...")
 SUB_RE = re.compile(r"^(?:[-\*•]\s*)?([a-zA-Z][\.\)])\s+(.+)$")
 
-def _slugify_doc_id(source_name: str) -> str:
-    stem = source_name.lower()
-    return re.sub(r"[^a-z0-9]+", "-", stem).strip("-")
-
 def _build_breadcrumb(metadata: dict) -> str:
     levels = [metadata[key] for _, key in HEADERS if metadata.get(key)]
     return " > ".join(levels)
