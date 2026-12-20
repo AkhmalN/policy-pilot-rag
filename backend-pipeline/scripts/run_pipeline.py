@@ -30,6 +30,7 @@ def main() -> None:
             raise RuntimeError(extracted.get("error", "extract.py returned ok=false"))
 
         markdown = extracted["data"]["markdown"]
+        confidence = extracted["data"].get("confidence")
         print("chunking document")
         chunk_out = run_script(
             CHUNKING_SCRIPT,
@@ -43,7 +44,19 @@ def main() -> None:
         vectors = embedded["data"]
         for chunk, vector in zip(chunks, vectors):
             chunk["embedding"] = vector
-        sys.stdout.write(json.dumps({"ok": True, "data": {"markdown": markdown, "chunks": chunks}}) + "\n")
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "ok": True,
+                    "data": {
+                        "markdown": markdown,
+                        "chunks": chunks,
+                        "confidence": confidence,
+                    },
+                }
+            )
+            + "\n"
+        )
     except Exception as exc:
         sys.stdout.write(json.dumps({"ok": False, "error": str(exc)}) + "\n")
         sys.stderr.write(f"[run_pipeline.py] pipeline failed: {exc}\n")
