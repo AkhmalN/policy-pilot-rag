@@ -5,7 +5,7 @@ import sys
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 EXTRACT_SCRIPT = os.path.join(SCRIPTS_DIR, "extract-1.py")
-CHUNKING_SCRIPT = os.path.join(SCRIPTS_DIR, "chunking.py")
+CHUNKING_SCRIPT = os.path.join(SCRIPTS_DIR, "chunking-1.py")
 EMBEDDING_SCRIPT = os.path.join(SCRIPTS_DIR, "embedding.py")
 
 
