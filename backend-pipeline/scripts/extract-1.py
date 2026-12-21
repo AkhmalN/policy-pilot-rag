@@ -105,8 +105,37 @@ def _normalize_repeated_spaces(markdown: str) -> str:
 
 
 def _clean_ocr_punctuation(markdown: str) -> str:
-    """Ubah titik koma hasil OCR menjadi koma jika diikuti kata berhuruf kecil."""
-    return re.sub(r"([a-zA-Z0-9\)]);(\s+[a-z])", r"\1,\2", markdown)
+    """Ubah titik koma hasil OCR menjadi koma.
+
+    Dua aturan:
+    1. Titik koma diikuti kata berhuruf kecil dianggap salah baca OCR dari koma.
+    2. Baris dengan >= 2 titik koma yang memisahkan kata (pola enumerasi
+       "X; Y; Z") dianggap daftar, semua titik koma diubah menjadi koma.
+       Ini menangani kasus item berkapital seperti
+       "Transparency; Accountability; Responsibility;" yang lolos dari aturan 1.
+    """
+    lines = markdown.split("\n")
+    in_code_block = False
+
+    for index, line in enumerate(lines):
+        if re.match(r"^[ \t]*(```|~~~)", line):
+            in_code_block = not in_code_block
+            continue
+        if in_code_block:
+            continue
+
+        # Aturan 1: titik koma diikuti huruf kecil -> koma.
+        lines[index] = re.sub(r"([a-zA-Z0-9\)]);(\s+[a-z])", r"\1,\2", lines[index])
+
+        # Aturan 2: enumerasi "X; Y; Z" (>= 2 titik koma pemisah kata) -> koma.
+        if len(re.findall(r"[a-zA-Z0-9\)];\s+[a-zA-Z0-9\)]", lines[index])) >= 2:
+            lines[index] = re.sub(
+                r"([a-zA-Z0-9\)]);(?=\s+[a-zA-Z0-9\)])",
+                r"\1,",
+                lines[index],
+            )
+
+    return "\n".join(lines)
 
 
 def _normalize_list_markers(markdown: str) -> str:
@@ -133,6 +162,66 @@ def _normalize_list_markers(markdown: str) -> str:
         normalized_lines.append(line)
 
     return "\n".join(normalized_lines)
+
+
+def _renumber_orphan_list_items(markdown: str) -> str:
+    """Perbaiki item daftar yang kehilangan nomor atau bullet akibat OCR.
+
+    Dua perbaikan:
+    1. Bullet tanpa nomor (mis. "- Mematuhi, ...") yang muncul di antara item
+       bernomor diberi nomor urut berikutnya (mis. "- 2. Mematuhi, ...").
+    2. Item bernomor tanpa bullet (mis. "4. Menempatkan ...") yang muncul di
+       antara item ber-bullet diberi bullet agar format daftar konsisten
+       (mis. "- 4. Menempatkan ...").
+    """
+    lines = markdown.split("\n")
+    in_code_block = False
+
+    bullet_re = re.compile(r"^([ \t]*[-*+][ \t]+)(.+)$")
+    numbered_re = re.compile(r"^(?:[-*+][ \t]+)?(\d+[\.\)])\s+(.+)$")
+    bare_numbered_re = re.compile(r"^(\d+[\.\)])\s+(.+)$")
+
+    last_number = 0
+    prev_was_numbered = False
+
+    for index, line in enumerate(lines):
+        if re.match(r"^[ \t]*(```|~~~)", line):
+            in_code_block = not in_code_block
+            continue
+        if in_code_block or not line.strip():
+            continue
+
+        numbered_match = numbered_re.match(line.strip())
+        if numbered_match:
+            last_number = int(numbered_match.group(1)[:-1])
+            prev_was_numbered = True
+            continue
+
+        bullet_match = bullet_re.match(line)
+        if bullet_match:
+            indent, content = bullet_match.group(1), bullet_match.group(2)
+            # Sub-poin huruf (a., b)) tidak diberi nomor induk.
+            if re.match(r"^[A-Za-z][\.\)]\s", content):
+                continue
+            if prev_was_numbered:
+                last_number += 1
+                lines[index] = f"{indent}{last_number}. {content}"
+            continue
+
+        # Item bernomor tanpa bullet di antara item ber-bullet -> tambahkan bullet.
+        bare_numbered = bare_numbered_re.match(line.strip())
+        if bare_numbered:
+            if prev_was_numbered:
+                indent = re.match(r"^[ \t]*", line).group()
+                lines[index] = f"{indent}- {line.strip()}"
+            last_number = int(bare_numbered.group(1)[:-1])
+            prev_was_numbered = True
+            continue
+
+        # Baris lain (paragraf, penutup) mengakhiri urutan daftar.
+        prev_was_numbered = False
+
+    return "\n".join(lines)
 
 
 def _normalize_extraction_punctuation(markdown: str) -> str:
@@ -226,6 +315,7 @@ def _extract_markdown(file_path: str) -> tuple[str, dict]:
     clean_md = _normalize_repeated_spaces(clean_md)
     clean_md = _clean_ocr_punctuation(clean_md)
     clean_md = _normalize_list_markers(clean_md)
+    clean_md = _renumber_orphan_list_items(clean_md)
     clean_md = _normalize_extraction_punctuation(clean_md)
     clean_md = _demote_false_heading(clean_md)
     return _inline_format_document_closing(clean_md), confidence
