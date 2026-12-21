@@ -1,3 +1,9 @@
+export interface ChatRoom {
+  id: string;
+  title: string;
+  createdAt: string;
+}
+
 export interface ChatSource {
   chunkId: string;
   docId: string;

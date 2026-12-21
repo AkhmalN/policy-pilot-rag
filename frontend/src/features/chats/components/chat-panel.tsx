@@ -8,7 +8,8 @@ import {
   ThumbsUp,
   ThumbsDown,
 } from "lucide-react";
-import { truncateId } from "../../../lib/utils";
+import { formatTime, truncateId } from "../../../lib/utils";
+import { Markdown } from "../../../components/common/markdown";
 import { useChatContext } from "../context/chat-context";
 import { useRoomsById } from "../hooks/use-rooms";
 
@@ -48,7 +49,15 @@ export function ChatPanel() {
 
   useEffect(() => {
     if (room) {
-      setMessages(chats);
+      setMessages(
+        chats.map((c) => ({
+          id: c.id,
+          role: c.role,
+          message: c.message,
+          time: formatTime(new Date(c.createdAt)),
+          roomId: c.roomId,
+        })),
+      );
     }
   }, [room, chats, setMessages]);
 
@@ -105,8 +114,8 @@ export function ChatPanel() {
                 </span>
               </div>
               <div className="max-w-full">
-                <div className="glow rounded-2xl rounded-tl-md border border-border-glow bg-bg-panel px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line">
-                  {msg.message}
+                <div className="glow rounded-2xl rounded-tl-md border border-border-glow bg-bg-panel px-4 py-3 text-[15px] leading-relaxed">
+                  <Markdown>{msg.message}</Markdown>
                   {msg.streaming && msg.message && (
                     <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-primary align-middle" />
                   )}

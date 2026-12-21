@@ -1,6 +1,10 @@
 import { API_BASE_URL } from "../../../config/app.config";
 import { apiFetch } from "../../../lib/api-client";
-import type { ChatSendHandlers } from "../types/chat.types";
+import type {
+  ChatRoom,
+  ChatSendHandlers,
+  RoomDetail,
+} from "../types/chat.types";
 
 export async function sendChat(
   message: string,
@@ -57,9 +61,9 @@ export async function sendChat(
 }
 
 export async function getRooms() {
-  return apiFetch<ApiResponse<ChatRoom[]>>(`/chats/rooms`);
+  return apiFetch<ChatRoom[]>(`/chats/rooms`);
 }
 
 export async function getRoomById(id: string) {
-  return apiFetch<ApiResponse<RoomDetail>>(`/chats/rooms/${id}`);
+  return apiFetch<RoomDetail>(`/chats/rooms/${id}`);
 }
