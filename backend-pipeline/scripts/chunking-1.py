@@ -12,7 +12,7 @@ from langchain_text_splitters import (
 HEADERS = [("#", "h1"), ("##", "h2"), ("###", "h3"), ("####", "h4")]
 
 CHUNK_SIZE = 300
-CHUNK_OVERLAP = int(CHUNK_SIZE * 0.15)
+CHUNK_OVERLAP = int(CHUNK_SIZE * 0.18)
 
 PARENT_RE = re.compile(r"^(?:[-\*•]\s*)?(\d+[\.\)])(?:\s+(.+))?$")
 SUB_RE = re.compile(r"^(?:[-\*•]\s*)?([a-zA-Z][\.\)])(?:\s+(.+))?$")
@@ -187,6 +187,21 @@ def chunk_markdown(markdown: str, source_file: str, doc_id: str) -> list[dict]:
             injected_parent = ("\n".join(prefix_lines) + "\n") if prefix_lines else ""
             contextual_text = f"{header_block}{injected_parent}{body}"
 
+            if chunk_idx > 0 and CHUNK_OVERLAP > 0:
+                prev_chunk = chunks[-1]
+                prev_body = prev_chunk["text"]
+                prev_body = re.sub(r"^\[[^\]]*\]\n", "", prev_body)
+                prev_body = re.sub(r"^(?:[-\*•]\s*)?\d+[\.\)]\s.*\n", "", prev_body)
+                prev_body = prev_body.strip()
+                if prev_body:
+                    tail = prev_body[-CHUNK_OVERLAP:]
+                    # Geser awal tail ke batas kata agar tidak memotong kata.
+                    space_idx = tail.find(" ")
+                    if space_idx != -1:
+                        tail = tail[space_idx + 1:]
+                    if not body.startswith(tail):
+                        contextual_text = f"{header_block}{injected_parent}...{tail}\n\n{body}"
+
             current_id = f"{doc_id}:chunk-{chunk_idx:04d}"
             section_chunk_ids.append(current_id)
 
@@ -256,4 +271,13 @@ def _run_cli() -> None:
 
 
 if __name__ == "__main__":
-    _run_cli()
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("{"):
+        _run_cli()
+    else:
+        payload = json.loads(sys.stdin.read())
+        chunks = chunk_markdown(
+            payload["markdown"],
+            source_file=payload.get("filename", ""),
+            doc_id=payload.get("documentId", ""),
+        )
+        sys.stdout.write(json.dumps(chunks, ensure_ascii=False) + "\n")
