@@ -185,7 +185,7 @@ def chunk_markdown(markdown: str, source_file: str, doc_id: str) -> list[dict]:
 
             header_block = f"[{header_tag}]\n" if header_tag else ""
             injected_parent = ("\n".join(prefix_lines) + "\n") if prefix_lines else ""
-            contextual_text = f"{header_block}{injected_parent}{body}"
+            contextual_text = f"{body}"
 
             if chunk_idx > 0 and CHUNK_OVERLAP > 0:
                 prev_chunk = chunks[-1]
@@ -200,7 +200,7 @@ def chunk_markdown(markdown: str, source_file: str, doc_id: str) -> list[dict]:
                     if space_idx != -1:
                         tail = tail[space_idx + 1:]
                     if not body.startswith(tail):
-                        contextual_text = f"{header_block}{injected_parent}...{tail}\n\n{body}"
+                        contextual_text = f"...{tail}\n\n{body}"
 
             current_id = f"{doc_id}:chunk-{chunk_idx:04d}"
             section_chunk_ids.append(current_id)
