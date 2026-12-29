@@ -23,13 +23,7 @@ function App() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-bg-base text-txt">
-      <LeftSidebar
-        activePath={activePath}
-        onNavigate={setActivePath}
-        documents={documents}
-        selectedId={selectedId}
-        onSelectDocument={setSelectedId}
-      />
+      <LeftSidebar activePath={activePath} onNavigate={setActivePath} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />

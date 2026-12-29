@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { CenterContent } from '../components/layout/center-content'
 import { PageHeader } from '../components/layout/top-bar'
 import { ErrorState } from '../components/common/error-state'
 import { LoadingState } from '../components/common/loading'
 import { EmptyState } from '../components/common/empty-state'
-import { useDocuments } from '../features/documents/hooks/use-documents'
+import { MAX_UPLOAD_SIZE_MB } from '../config/app.config'
+import { useDocuments, useUploadDocument } from '../features/documents/hooks/use-documents'
 import { STATUS_DOT, STATUS_LABEL } from '../features/documents/utils/document.utils'
 import { formatBytes, formatDate } from '../lib/utils'
 import type { DocumentItem } from '../features/documents/types/document.types'
@@ -17,6 +19,10 @@ export function DocumentsPage({
   onSelect: (id: string) => void
 }) {
   const [page, setPage] = useState(1)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const upload = useUploadDocument()
+  const [uploadError, setUploadError] = useState<string | null>(null)
+
   const { data, isLoading, error } = useDocuments({
     page,
     size: PAGE_SIZE,
@@ -25,12 +31,54 @@ export function DocumentsPage({
 
   const meta = data?.meta
 
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > MAX_UPLOAD_SIZE_MB * 1024 * 1024) {
+      setUploadError(`Ukuran file melebihi batas ${MAX_UPLOAD_SIZE_MB} MB.`)
+      return
+    }
+    setUploadError(null)
+    upload.mutate(file, {
+      onError: (err) => setUploadError(err.message),
+    })
+  }
+
   return (
     <CenterContent>
       <PageHeader
         title="My Documents"
         description="All uploaded documents and their processing status."
+        actions={
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={upload.isPending}
+              aria-label="Upload document"
+              className="accent-gradient flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-white transition-all hover:brightness-110 disabled:opacity-50"
+            >
+              <Plus size={16} strokeWidth={2} />
+              Upload Document
+            </button>
+          </>
+        }
       />
+      {uploadError && (
+        <p className="mt-2 rounded-lg bg-danger/10 px-2 py-1 text-[12px] text-danger">
+          {uploadError}
+        </p>
+      )}
+      {upload.isPending && (
+        <p className="mt-2 text-[12px] text-txt-muted">Mengunggah…</p>
+      )}
       {error && <ErrorState message={error.message} />}
       {isLoading ? (
         <LoadingState label="Memuat dokumen…" />
@@ -38,7 +86,7 @@ export function DocumentsPage({
         <section className="card">
           <EmptyState
             title="Belum ada dokumen"
-            description="Upload dokumen pertama Anda melalui tombol + di sidebar."
+            description="Upload dokumen pertama Anda melalui tombol Upload Document di atas."
           />
         </section>
       ) : (

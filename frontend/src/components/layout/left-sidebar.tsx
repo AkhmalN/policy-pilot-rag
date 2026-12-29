@@ -1,8 +1,6 @@
 import { LogOut, LayoutDashboard, FileText, Search, Zap, Users, Settings } from 'lucide-react'
 import { NAV_ITEMS, type NavItem } from '../../config/navigation'
 import { APP_NAME } from '../../config/app.config'
-import { DocumentList } from '../../features/documents/components/document-list'
-import type { DocumentItem } from '../../features/documents/types/document.types'
 import type { LucideIcon } from 'lucide-react'
 
 const NAV_ICONS: Record<string, LucideIcon> = {
@@ -17,18 +15,9 @@ const NAV_ICONS: Record<string, LucideIcon> = {
 interface LeftSidebarProps {
   activePath: string
   onNavigate: (path: string) => void
-  documents: DocumentItem[]
-  selectedId: string | null
-  onSelectDocument: (id: string) => void
 }
 
-export function LeftSidebar({
-  activePath,
-  onNavigate,
-  documents,
-  selectedId,
-  onSelectDocument,
-}: LeftSidebarProps) {
+export function LeftSidebar({ activePath, onNavigate }: LeftSidebarProps) {
   return (
     <aside className="hidden w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-border-subtle bg-bg-surface p-4 md:flex">
       <div>
@@ -66,10 +55,6 @@ export function LeftSidebar({
             )
           })}
         </nav>
-
-        <div className="mt-6">
-          <DocumentList documents={documents} selectedId={selectedId} onSelect={onSelectDocument} />
-        </div>
       </div>
 
       <div className="flex items-center gap-2 border-t border-border-subtle pt-4">
