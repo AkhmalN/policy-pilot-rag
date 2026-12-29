@@ -45,8 +45,13 @@ export class ChatServices {
 
     await this.chatRepository.insert(activeRoomId, message, role);
     const chunks = await this.retrieveServices.retrieve(message);
+    const history = await this.chatRepository.findByRoomId(activeRoomId);
 
-    const prompt = this.augmentationService.assemble({ message, chunks });
+    const prompt = this.augmentationService.assemble({
+      message,
+      chunks,
+      history,
+    });
     send("analyzing", {
       status: "completed",
       sources: prompt.sources,
