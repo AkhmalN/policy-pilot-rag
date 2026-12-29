@@ -5,17 +5,15 @@ import { LoadingState } from "../components/common/loading";
 import { DocumentViewer } from "../features/documents/components/document-viewer";
 import { MetadataCard } from "../features/documents/components/metadata-card";
 import { ProcessingStats } from "../features/documents/components/processing-stats";
-import type { DocumentItem } from "../features/documents/types/document.types";
 import { useDashboard } from "../features/dashboard/hooks/use-dashboard";
+import { DocumentsList } from "../features/documents/components/document-list";
 
 export function DashboardPage({
   isLoading,
   error,
-  selected,
 }: {
   isLoading: boolean;
   error: string | null;
-  selected: DocumentItem | null;
 }) {
   const {
     data: summary,
@@ -35,8 +33,9 @@ export function DashboardPage({
         <LoadingState label="Memuat dokumen…" />
       ) : (
         <>
-          <DocumentViewer document={selected} />
-          <MetadataCard document={selected} />
+          <DocumentsList />
+          <DocumentViewer document={null} />
+          <MetadataCard document={null} />
           <ProcessingStats summary={summary} />
         </>
       )}
