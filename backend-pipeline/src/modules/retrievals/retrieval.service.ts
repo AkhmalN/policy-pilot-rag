@@ -22,14 +22,6 @@ export class RetrievalServices implements IRetrievalServices {
       topK,
     );
 
-    if (candidates.length < minResults) {
-      candidates = await this.retrievalRepository.searchSimilar(
-        vector,
-        0,
-        topK,
-      );
-    }
-
     return this.rerank(query, candidates).slice(0, topK);
   }
 
